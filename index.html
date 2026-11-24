@@ -103,14 +103,14 @@
 <body>
   <main class="wrap">
     <header>
-      <div><div class="eyebrow">Touken Ranbu · Expedition Board</div><h1>五队远征看板</h1><p class="subtitle">库存可随时校准 · 第五队仅在夜间模板节点派遣 · 返回后醒来收取</p></div>
+      <div><div class="eyebrow">Touken Ranbu · Expedition Board</div><h1>五队远征看板</h1><p class="subtitle">库存可随时校准 · 活动期间任务列整体后移 · 返回后醒来收取</p></div>
       <div class="seal" aria-hidden="true">遠<br>征</div>
     </header>
 
     <div class="notice"><b>前提</b><span>全部远征均按<strong>大成功</strong>计算；日课、月卡与额外收支独立结算；夜间无需起床收取。</span></div>
 
     <section class="panel">
-      <div class="panel-head"><h2>游戏日与方案</h2><small id="dayBoundaryLabel">普通模板 08:00 切换；极限小判 07:30 切换</small></div>
+      <div class="panel-head"><h2>游戏日与方案</h2><small id="dayBoundaryLabel">每日凌晨 05:00 切换统计日</small></div>
       <div class="control-panel">
         <div class="control"><label for="gameDate">查看 / 补打卡日期</label><input id="gameDate" type="date"></div>
         <div class="control"><label for="templateSelect">当日远征模板</label><select id="templateSelect"><option value="sprint70">70w冲刺</option><option value="daily">100w冲刺</option><option value="kobanExtreme">极限小判</option></select></div>
@@ -128,7 +128,7 @@
     <section class="panel">
       <div class="panel-head"><h2>五队远征时间线</h2><small>色块从派遣时刻延伸至该队下一次收取 · 点击色块可勾选</small></div>
       <div class="roster-scroll"><div class="roster" id="roster"></div></div>
-      <div class="roster-legend"><span style="--c:#aebfe8">队 1</span><span style="--c:#f3b994">队 2</span><span style="--c:#b9dba7">队 3</span><span style="--c:#f4dc83">队 4</span><span style="--c:#d7b4e8">队 5</span><span style="--c:#454a46">空余 / 返回待收</span><span>队 5 按当日模板的夜间节点派遣；返回后醒来再收取。</span></div>
+      <div class="roster-legend"><span style="--c:#aebfe8">队 1</span><span style="--c:#f3b994">队 2</span><span style="--c:#b9dba7">队 3</span><span style="--c:#f4dc83">队 4</span><span style="--c:#d7b4e8">队 5</span><span style="--c:#454a46">空余 / 返回待收</span><span>原第五队的夜间任务已移至新第一队；返回后醒来再收取。</span></div>
     </section>
 
     <div class="grid">
@@ -175,45 +175,47 @@
       '4-4':[225,0,0,600,700,0,0],'5-1':[375,375,375,0,0,0,2],'5-3':[525,300,150,375,700,0,0]
     };
     const times=['07:30','08','09','09:30','10','10:30','11','11:30','12','12:30','13','13:30','14','15','15:30','16','16:30','17','17:30','18','18:30','19','19:30','20','21','21:30','22','22:30','次日01','次日01:30','次日03','次日03:30','次日04','次日04:30','次日05:30','次日06','次日07','次日07:30','次日08'];
-    const dailyTeams=[
+    const rotateTeamsForEvent=teams=>[teams[4],...teams.slice(0,4)].map((team,index)=>({...team,name:`队 ${index+1}`}));
+    const dailyTeams=rotateTeamsForEvent([
       {name:'队 1',slots:{'08':['2-3','太刀A','exp-001'],'10':['2-3','太刀A','exp-005'],'12':['2-3','太刀A','exp-007'],'14':['2-3','太刀A','exp-009'],'16':['2-3','太刀B','exp-012'],'18':['5-1','太刀B + C + D','exp-015']},receives:{'08':'10','10':'12','12':'14','14':'16','16':'18','18':'次日06'}},
       {name:'队 2',slots:{'08':['3-1','A + B','exp-002'],'12':['3-1','A + B','exp-008'],'16':['4-1','A + B','exp-013'],'18':['4-3','A + B + C','exp-016']},receives:{'08':'12','12':'16','16':'18','18':'次日06'}},
       {name:'队 3',slots:{'08':['3-2','大太刀A + B','exp-003'],'11':['3-2','大太刀A + B','exp-006'],'14':['3-2','大太刀A + B','exp-010'],'17':['3-2','大太刀A + B','exp-014'],'20':['2-1','C','exp-017'],'21:30':['3-4','C + D','exp-019']},receives:{'08':'11','11':'14','14':'17','17':'20','20':'21:30','21:30':'次日05:30'}},
       {name:'队 4',slots:{'08':['4-4','A + B + C','exp-004'],'14':['4-4','A + B + C','exp-011'],'20':['3-3','A + B','exp-018']},receives:{'08':'14','14':'20','20':'次日06'}},
       {name:'队 5',slots:{'22':['4-4','A + B + C','exp-020']},receives:{'22':'次日04'}}
-    ];
-    const sprint70Teams=[
+    ]);
+    const sprint70Teams=rotateTeamsForEvent([
       {name:'队 1',slots:{'08':['2-3','太刀A','p70f-001'],'10':['2-3','太刀A','p70f-002'],'12':['2-3','太刀A','p70f-003'],'14':['2-3','太刀B','p70f-004'],'16':['2-3','太刀B','p70f-005'],'18':['2-3','太刀B','p70f-006'],'20':['2-3','太刀C','p70f-007'],'22':['4-2','A + B','p70f-008']},receives:{'08':'10','10':'12','12':'14','14':'16','16':'18','18':'20','20':'22','22':'次日03'}},
       {name:'队 2',slots:{'08':['4-1','A + B','p70f-009'],'10':['4-1','A + B','p70f-010'],'12':['4-1','C + D','p70f-011'],'14':['3-2','大太刀A + B','p70f-012'],'17':['3-2','大太刀A + B','p70f-013'],'20':['3-3','I + J','p70f-014']},receives:{'08':'10','10':'12','12':'14','14':'17','17':'20','20':'次日06'}},
       {name:'队 3',slots:{'08':['3-2','大太刀A + B','p70f-015'],'11':['3-2','大太刀A + B','p70f-016'],'14':['3-1','C + D','p70f-017'],'18':['3-1','C + D','p70f-018'],'22':['3-4','E + F','p70f-019']},receives:{'08':'11','11':'14','14':'18','18':'22','22':'次日06'}},
       {name:'队 4',slots:{'08':['3-1','A + B','p70f-020'],'12':['4-4','A + B + C','p70f-021'],'18':['5-1','A + B + C','p70f-022']},receives:{'08':'12','12':'18','18':'次日06'}},
       {name:'队 5',slots:{'22':['4-4','A + B + C','p70f-023']},receives:{'22':'次日04'}}
-    ];
-    const kobanLegacyTeams=[
+    ]);
+    const kobanLegacyTeams=rotateTeamsForEvent([
       {name:'队 1',slots:{'08':['2-2','打刀A','koban-001'],'11':['2-2','打刀A','koban-002'],'14':['2-2','打刀A','koban-003'],'17':['5-3','薙刀B + 打刀A + C','koban-004']},receives:{'08':'11','11':'14','14':'17','17':'次日08'}},
       {name:'队 2',slots:{'08':['2-1','A','koban-005'],'09:30':['2-1','A','koban-006'],'11':['2-1','A','koban-007'],'12:30':['2-1','A','koban-008'],'14':['2-1','B','koban-009'],'15:30':['2-1','B','koban-010'],'17':['2-1','B','koban-011'],'18:30':['2-1','B','koban-012'],'20':['2-1','C','koban-013'],'22':['2-2','打刀D','koban-014']},receives:{'08':'09:30','09:30':'11','11':'12:30','12:30':'14','14':'15:30','15:30':'17','17':'18:30','18:30':'20','20':'21:30','22':'次日01'}},
       {name:'队 3',slots:{'08':['4-4','A + B + C','koban-015'],'14':['4-4','A + B + C','koban-016'],'20':['3-3','A + B','koban-017']},receives:{'08':'14','14':'20','20':'次日06'}},
       {name:'队 4',slots:{'08':['4-2','A + B','koban-018'],'13':['4-2','A + B','koban-019'],'19':['2-2','打刀C','koban-020'],'22':['4-2','A + B','koban-021']},receives:{'08':'13','13':'18','19':'22','22':'次日03'}},
       {name:'队 5',slots:{'22':['4-4','A + B + C','koban-022']},receives:{'22':'次日04'}}
-    ];
-    const kobanExtremeTeams=[
+    ]);
+    const kobanExtremeTeams=rotateTeamsForEvent([
       {name:'队 1',slots:{'07:30':['2-2','打刀A','kobanx-001'],'10:30':['2-2','打刀A','kobanx-002'],'13:30':['5-3','薙刀B + 打刀A + C','kobanx-004']},receives:{'07:30':'10:30','10:30':'13:30','13:30':'次日04:30'}},
       {name:'队 2',slots:{'07:30':['2-1','A','kobanx-005'],'09':['2-1','A','kobanx-006'],'10:30':['2-1','A','kobanx-007'],'12':['2-1','A','kobanx-008'],'13:30':['2-1','B','kobanx-009'],'15':['2-1','B','kobanx-010'],'16:30':['2-1','B','kobanx-011'],'18':['2-1','B','kobanx-012'],'19:30':['2-1','C','kobanx-013'],'21':['2-1','C','kobanx-014'],'22:30':['2-2','打刀D','kobanx-015']},receives:{'07:30':'09','09':'10:30','10:30':'12','12':'13:30','13:30':'15','15':'16:30','16:30':'18','18':'19:30','19:30':'21','21':'22:30','22:30':'次日01:30'}},
       {name:'队 3',slots:{'07:30':['4-4','A + B + C','kobanx-016'],'13:30':['4-4','A + B + C','kobanx-017'],'19:30':['3-3','A + B','kobanx-018']},receives:{'07:30':'13:30','13:30':'19:30','19:30':'次日05:30'}},
       {name:'队 4',slots:{'07:30':['4-2','A + B','kobanx-019'],'12:30':['4-2','A + B','kobanx-020'],'17:30':['4-2','A + B','kobanx-021'],'22:30':['4-2','A + B','kobanx-022']},receives:{'07:30':'12:30','12:30':'17:30','17:30':'22:30','22:30':'次日03:30'}},
       {name:'队 5',slots:{'22:30':['4-4','A + B + C','kobanx-023']},receives:{'22:30':'次日04:30'}}
-    ];
+    ]);
     const templates={sprint70:{name:'70w冲刺',teams:sprint70Teams},daily:{name:'100w冲刺',teams:dailyTeams},kobanExtreme:{name:'极限小判',teams:kobanExtremeTeams},kobanLegacy:{name:'小判远征（旧版历史）',teams:kobanLegacyTeams},sprint85:{name:'85 万冲刺模板'},sprint100:{name:'100 万冲刺模板（旧占位）'}};
     const legacyTaskIds={'08-1':'exp-001','08-2':'exp-002','08-3':'exp-003','08-4':'exp-004','10-1':'exp-005','11-3':'exp-006','12-1':'exp-007','12-2':'exp-008','14-1':'exp-009','14-3':'exp-010','14-4':'exp-011','16-1':'exp-012','16-2':'exp-013','17-3':'exp-014','18-1':'exp-015','18-2':'exp-016','20-3':'exp-017','20-4':'exp-018','21:30-3':'exp-019'};
     const templateTaskIds={sprint70:new Set(sprint70Teams.flatMap(team=>Object.values(team.slots).map(slot=>slot[2]))),daily:new Set(dailyTeams.flatMap(team=>Object.values(team.slots).map(slot=>slot[2]))),kobanExtreme:new Set(kobanExtremeTeams.flatMap(team=>Object.values(team.slots).map(slot=>slot[2]))),kobanLegacy:new Set(kobanLegacyTeams.flatMap(team=>Object.values(team.slots).map(slot=>slot[2]))),sprint85:new Set(),sprint100:new Set()};
     const selectableTemplates=new Set(['sprint70','daily','kobanExtreme']);
+    const GAME_DAY_START=300;
     const templateDayStart={sprint70:480,daily:480,kobanExtreme:450,kobanLegacy:480,sprint85:480,sprint100:480};
-    const defaultState=()=>({version:10,activeTemplate:'sprint70',baseline:[450000,460000,430000,480000],rewardAnchor:[0,0,0,0],target:700000,settings:{dailyPerResource:2050,monthlyPerResource:900},days:{}});
+    const defaultState=()=>({version:11,activeTemplate:'sprint70',baseline:[450000,460000,430000,480000],rewardAnchor:[0,0,0,0],target:700000,settings:{dailyPerResource:2050,monthlyPerResource:900},days:{}});
     const pad=n=>String(n).padStart(2,'0');
     const formatDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-    function gameDay(date=new Date(),templateId='sprint70'){const d=new Date(date),start=templateDayStart[templateId]??480;if(d.getHours()*60+d.getMinutes()<start)d.setDate(d.getDate()-1);return formatDate(d)}
+    function gameDay(date=new Date()){const d=new Date(date);if(d.getHours()*60+d.getMinutes()<GAME_DAY_START)d.setDate(d.getDate()-1);return formatDate(d)}
     function validState(value){
-      if(!value||![2,3,4,5,6,7,8,9,10].includes(value.version)||!Array.isArray(value.baseline)||value.baseline.length!==4||!value.days||typeof value.days!=='object')throw new Error('备份格式不受支持');
+      if(!value||![2,3,4,5,6,7,8,9,10,11].includes(value.version)||!Array.isArray(value.baseline)||value.baseline.length!==4||!value.days||typeof value.days!=='object')throw new Error('备份格式不受支持');
       const baseline=value.baseline.map(Number);if(baseline.some(n=>!Number.isFinite(n)||n<0))throw new Error('库存基准无效');
       const target=Number(value.target);if(![700000,850000,1000000].includes(target))throw new Error('目标值无效');
       const settings=value.version>=4?value.settings:{dailyPerResource:2050,monthlyPerResource:900};
@@ -234,24 +236,24 @@
         const unusedOldKoban=(value.version<8&&rawTemplate==='koban')||(value.version===8&&rawTemplate==='kobanLegacy'),migratedToExtreme=unusedOldKoban&&!(checks.kobanLegacy||[]).length;
         if(migratedToExtreme)dayTemplate='kobanExtreme';
         if(value.version>=10&&(!day.timelineOffsets||typeof day.timelineOffsets!=='object'||Array.isArray(day.timelineOffsets)))throw new Error(`${date} 的今日时间轴无效`);
-        const dailyAmount=value.version>=4?day.dailyAmount:(day.daily?2050:null),monthlyAmount=value.version>=4?day.monthlyAmount:(day.monthly?900:null),adjustments=value.version>=4?day.adjustments:[0,0,0,0],dayStartMinutes=migratedToExtreme?450:(value.version>=8?Number(day.dayStartMinutes):templateDayStart[dayTemplate]),sourceOffsets=value.version>=10?day.timelineOffsets:{},timelineOffsets={};
+        const dailyAmount=value.version>=4?day.dailyAmount:(day.daily?2050:null),monthlyAmount=value.version>=4?day.monthlyAmount:(day.monthly?900:null),adjustments=value.version>=4?day.adjustments:[0,0,0,0],dayStartMinutes=GAME_DAY_START,sourceOffsets=value.version>=10?day.timelineOffsets:{},timelineOffsets={};
         if(dailyAmount!==null&&(!Number.isInteger(Number(dailyAmount))||Number(dailyAmount)<0))throw new Error(`${date} 的日课快照无效`);
         if(monthlyAmount!==null&&(!Number.isInteger(Number(monthlyAmount))||Number(monthlyAmount)<0))throw new Error(`${date} 的月卡快照无效`);
         if(!Array.isArray(adjustments)||adjustments.length!==4||adjustments.some(n=>!Number.isInteger(Number(n))))throw new Error(`${date} 的额外收支无效`);
-        if(![450,480].includes(dayStartMinutes))throw new Error(`${date} 的统计日开始时间无效`);
+        if(value.version>=11&&Number(day.dayStartMinutes)!==GAME_DAY_START)throw new Error(`${date} 的统计日开始时间无效`);
         Object.entries(sourceOffsets).forEach(([template,offset])=>{const minutes=Number(offset);if(!selectableTemplates.has(template)||!Number.isInteger(minutes)||minutes< -360||minutes>720)throw new Error(`${date} 的今日时间轴无效`);timelineOffsets[template]=minutes});
         days[date]={template:dayTemplate,checks,dailyAmount:dailyAmount===null?null:Number(dailyAmount),monthlyAmount:monthlyAmount===null?null:Number(monthlyAmount),adjustments:adjustments.map(Number),dayStartMinutes,timelineOffsets};
       });
       const rewardAnchor=Array.isArray(value.rewardAnchor)&&value.rewardAnchor.length===4?value.rewardAnchor.map(Number):[0,0,0,0];
       const inferredTemplate=days[gameDay(new Date(),'sprint70')]?.template,activeTemplate=value.version<9&&inferredTemplate==='kobanExtreme'?'kobanExtreme':(selectableTemplates.has(value.activeTemplate)?value.activeTemplate:(selectableTemplates.has(inferredTemplate)?inferredTemplate:'sprint70'));
-      return {version:10,activeTemplate,baseline,rewardAnchor,target,settings:normalizedSettings,days};
+      return {version:11,activeTemplate,baseline,rewardAnchor,target,settings:normalizedSettings,days};
     }
     let storageAvailable=true,state=defaultState(),migratedOnLoad=false;
     function setStatus(message,error=false){const el=document.querySelector('#status');el.textContent=message;el.style.color=error?'#e3a49a':''}
-    try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);state=validState(parsed);migratedOnLoad=parsed.version!==10}}catch(error){storageAvailable=false;setTimeout(()=>setStatus(`已使用安全默认值：${error.message}`,true))}
+    try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);state=validState(parsed);migratedOnLoad=parsed.version!==11}}catch(error){storageAvailable=false;setTimeout(()=>setStatus(`已使用安全默认值：${error.message}`,true))}
     const currentGameDay=()=>gameDay(new Date(),state.activeTemplate);
     let selectedDate=currentGameDay();
-    function dayState(){const day=state.days[selectedDate]||(state.days[selectedDate]={template:state.activeTemplate,checks:{[state.activeTemplate]:[]},dailyAmount:null,monthlyAmount:null,adjustments:[0,0,0,0],dayStartMinutes:templateDayStart[state.activeTemplate],timelineOffsets:{}});if(!day.checks)day.checks={};if(!day.checks[day.template])day.checks[day.template]=[];if(!Array.isArray(day.adjustments))day.adjustments=[0,0,0,0];if(![450,480].includes(day.dayStartMinutes))day.dayStartMinutes=templateDayStart[day.template]??480;if(!day.timelineOffsets||typeof day.timelineOffsets!=='object')day.timelineOffsets={};return day}
+    function dayState(){const day=state.days[selectedDate]||(state.days[selectedDate]={template:state.activeTemplate,checks:{[state.activeTemplate]:[]},dailyAmount:null,monthlyAmount:null,adjustments:[0,0,0,0],dayStartMinutes:GAME_DAY_START,timelineOffsets:{}});if(!day.checks)day.checks={};if(!day.checks[day.template])day.checks[day.template]=[];if(!Array.isArray(day.adjustments))day.adjustments=[0,0,0,0];day.dayStartMinutes=GAME_DAY_START;if(!day.timelineOffsets||typeof day.timelineOffsets!=='object')day.timelineOffsets={};return day}
     const dayOffset=(day=dayState())=>Number(day.timelineOffsets?.[day.template])||0;
     function save({backup=true}={}){try{const current=localStorage.getItem(STORAGE_KEY);if(backup&&current)localStorage.setItem(BACKUP_KEY,current);localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageAvailable=true;setStatus('已保存在当前设备')}catch(error){storageAvailable=false;setStatus('无法写入本地存储，请立即导出 JSON 备份',true)}}
     if(migratedOnLoad)save();
@@ -267,7 +269,7 @@
     const list=document.querySelector('#checklist'),roster=document.querySelector('#roster');
     function renderRoster(tasks,checked){
       const teams=templates[dayState().template].teams;if(!teams){roster.innerHTML='<div class="empty-template">该模板尚未定义，未生成任何远征。</div>';return}
-      const day=dayState(),offset=dayOffset(day),dayEnd=day.dayStartMinutes===450?'次日07:30':'次日08',rosterTimes=times.filter(time=>time===dayEnd||tasks.some(task=>task.time===time||task.receive===time));
+      const day=dayState(),offset=dayOffset(day),dayEnd='次日08',rosterTimes=times.filter(time=>time===dayEnd||tasks.some(task=>task.time===time||task.receive===time));
       const heads=teams.map((t,i)=>`<div class="roster-head" style="grid-column:${i+2};grid-row:1">${t.name}</div>`).join('');
       const labels=rosterTimes.map((t,i)=>`<div class="roster-time ${t.startsWith('次日')?'overnight':''} ${t===dayEnd?'next':''}" style="grid-row:${i+2}">${showTime(t,offset)}</div>`).join('');
       const blocks=tasks.map(t=>{const start=rosterTimes.indexOf(t.time),end=rosterTimes.indexOf(t.receive),done=checked.has(t.id),overnight=t.receive.startsWith('次日')?`<small>${showTime(t.receive,offset)} 返回</small>`:'';return `<div class="roster-block team-${t.teamIndex+1} ${done?'done':''}" data-task="${t.id}" role="checkbox" aria-checked="${done}" tabindex="0" style="grid-column:${t.teamIndex+2};grid-row:${start+2}/${end+2}"><b>${t.mission}</b><span>${t.members}</span>${overnight}</div>`}).join('');
@@ -294,10 +296,10 @@
       const templateSelect=document.querySelector('#templateSelect');
       const offset=dayOffset(day),standardStart=templateDayStart[day.template]??480,actualStart=standardStart+offset,today=calendarToday(),canStartEarly=today>currentGameDay()&&!state.days[today];
       document.querySelector('#gameDate').value=selectedDate;document.querySelector('#gameDate').max=state.days[today]?today:currentGameDay();if(!templateSelect.querySelector(`option[value="${day.template}"]`)){const option=document.createElement('option');option.value=day.template;option.textContent=templates[day.template].name;option.disabled=true;templateSelect.append(option)}templateSelect.value=day.template;document.querySelector('#targetSelect').value=String(state.target);
-      document.querySelector('#actualStart').value=clockInput(actualStart);const offsetText=offset===0?'与模板标准时间一致':`今日整体${offset<0?'提前':'延后'} ${Math.abs(offset)} 分钟`,lastReturn=Math.max(...tasks.map(task=>scheduleMinutes(task.receive)+offset)),nextStart=1440+day.dayStartMinutes,conflict=lastReturn>nextStart;document.querySelector('#timelineOffsetLabel').textContent=`标准 ${clockInput(standardStart)} · ${offsetText}${conflict?' · 注意：有队伍将晚于下一统计日开始时间返回':''}`;document.querySelector('#timelineOffsetLabel').style.color=conflict?'#e3a49a':'';document.querySelector('#earlyTodayButton').hidden=!canStartEarly;
+      document.querySelector('#actualStart').value=clockInput(actualStart);const offsetText=offset===0?'与模板标准时间一致':`今日整体${offset<0?'提前':'延后'} ${Math.abs(offset)} 分钟`,lastReturn=Math.max(...tasks.map(task=>scheduleMinutes(task.receive)+offset)),nextStart=1440+day.dayStartMinutes,conflict=lastReturn>nextStart;document.querySelector('#timelineOffsetLabel').textContent=`标准 ${clockInput(standardStart)} · ${offsetText}${conflict?' · 05:00 后返回的夜间任务请到上一日补打卡':''}`;document.querySelector('#timelineOffsetLabel').style.color=conflict?'#e3a49a':'';document.querySelector('#earlyTodayButton').hidden=!canStartEarly;
       const flowers={sprint70:{types:[['太刀',2],['大太刀',1]],total:15,free:12,note:'太刀 2 · 大太刀 1；其余 12 把可自由选择刀种'},daily:{types:[['太刀',2],['大太刀',1]],total:17,free:14,note:'太刀 2 · 大太刀 1；其余 14 把可自由选择刀种'},kobanExtreme:{types:[['打刀',2],['薙刀',1]],total:11,free:8,note:'打刀 2 · 薙刀 1；其余 8 把可自由选择刀种'},kobanLegacy:{types:[['打刀',2],['薙刀',1]],total:11,free:8,note:'打刀 2 · 薙刀 1；其余 8 把可自由选择刀种'}};const flower=flowers[day.template]||flowers.daily;document.querySelector('#flowerMeta').textContent=`最低刀种需求 · 合计 ${flower.total} 把`;document.querySelector('#flowerType1Name').textContent=flower.types[0][0];document.querySelector('#flowerType1Value').textContent=flower.types[0][1];document.querySelector('#flowerType2Name').textContent=flower.types[1][0];document.querySelector('#flowerType2Value').textContent=flower.types[1][1];document.querySelector('#flowerFree').textContent=flower.free;document.querySelector('#flowerTotal').textContent=flower.total;document.querySelector('#flowerNote').textContent=flower.note;
       document.querySelector('#dailySetting').value=state.settings.dailyPerResource;document.querySelector('#monthlySetting').value=state.settings.monthlyPerResource;
-      document.querySelector('#dayBoundaryLabel').textContent=day.dayStartMinutes===450?'极限小判每日 07:30 切换统计日':'当前模板每日 08:00 切换游戏日';
+      document.querySelector('#dayBoundaryLabel').textContent='每日凌晨 05:00 切换统计日';
       const isEarlyToday=selectedDate===today&&selectedDate!==currentGameDay();document.querySelector('#dateLabel').textContent=`${selectedDate} · ${selectedDate===currentGameDay()?'当前游戏日':isEarlyToday?'提前开始的今日':'历史补打卡'} · ${storageAvailable?'本地持久化':'未持久化'}`;
       const dailyDisplay=day.dailyAmount??state.settings.dailyPerResource,monthlyDisplay=day.monthlyAmount??state.settings.monthlyPerResource;
       document.querySelector('#fixedChecks').innerHTML=`<label class="task ${day.dailyAmount!==null?'done':''}"><input type="checkbox" data-fixed="daily" ${day.dailyAmount!==null?'checked':''}><span class="task-text"><b>日课</b>每资源 +${number(dailyDisplay)}<small>${day.dailyAmount!==null?'已按当时标准保存':'勾选时记录当前标准'}</small></span></label><label class="task ${day.monthlyAmount!==null?'done':''}"><input type="checkbox" data-fixed="monthly" ${day.monthlyAmount!==null?'checked':''}><span class="task-text"><b>月卡</b>每资源 +${number(monthlyDisplay)}<small>${day.monthlyAmount!==null?'已按当时标准保存':'勾选时记录当前标准'}</small></span></label>`;
@@ -312,16 +314,16 @@
     list.addEventListener('change',e=>{if(!e.target.matches('[data-id]'))return;toggleTask(e.target.dataset.id)});document.querySelector('#fixedChecks').addEventListener('change',e=>{if(!e.target.matches('[data-fixed]'))return;const key=e.target.dataset.fixed==='daily'?'dailyAmount':'monthlyAmount',setting=e.target.dataset.fixed==='daily'?'dailyPerResource':'monthlyPerResource';dayState()[key]=e.target.checked?state.settings[setting]:null;save();render()});
     document.querySelector('#adjustments').addEventListener('change',e=>{if(!e.target.matches('[data-adjustment]'))return;const value=Number(e.target.value);if(Number.isInteger(value)){dayState().adjustments[Number(e.target.dataset.adjustment)]=value;save();render()}else{setStatus('额外收支必须是整数',true);render()}});
     document.querySelector('#gameDate').addEventListener('change',e=>{if(e.target.value&&e.target.value<=currentRecordDate()){selectedDate=e.target.value;render()}else{setStatus('不能选择未来游戏日',true);render()}});document.querySelector('#todayButton').addEventListener('click',()=>{selectedDate=currentRecordDate();render()});
-    document.querySelector('#earlyTodayButton').addEventListener('click',()=>{const now=new Date(),today=formatDate(now);if(today<=currentGameDay()){selectedDate=currentGameDay();render();return}selectedDate=today;const day=dayState(),rounded=Math.round((now.getHours()*60+now.getMinutes())/5)*5;day.template=state.activeTemplate;day.dayStartMinutes=templateDayStart[day.template]??480;day.timelineOffsets[day.template]=rounded-(templateDayStart[day.template]??480);save();render();setStatus(`已将 ${clockInput(rounded)} 记为今日实际开始时间`)});
+    document.querySelector('#earlyTodayButton').addEventListener('click',()=>{const now=new Date(),today=formatDate(now);if(today<=currentGameDay()){selectedDate=currentGameDay();render();return}selectedDate=today;const day=dayState(),rounded=Math.round((now.getHours()*60+now.getMinutes())/5)*5;day.template=state.activeTemplate;day.dayStartMinutes=GAME_DAY_START;day.timelineOffsets[day.template]=rounded-(templateDayStart[day.template]??480);save();render();setStatus(`已将 ${clockInput(rounded)} 记为今日实际开始时间`)});
     document.querySelector('#actualStart').addEventListener('change',e=>{const [hour,minute]=e.target.value.split(':').map(Number),actual=hour*60+minute,day=dayState(),standard=templateDayStart[day.template]??480,offset=actual-standard;if(!Number.isInteger(actual)||offset< -360||offset>720){setStatus('今日开始时间超出可调整范围',true);render();return}day.timelineOffsets[day.template]=offset;save();render()});
-    document.querySelector('#templateSelect').addEventListener('change',e=>{const next=e.target.value,day=dayState(),wasCurrent=selectedDate===currentRecordDate(),hasActivity=Object.values(day.checks||{}).some(ids=>ids.length)||day.dailyAmount!==null||day.monthlyAmount!==null||day.adjustments.some(Boolean);day.template=next;if(!hasActivity)day.dayStartMinutes=templateDayStart[next];if(wasCurrent){state.activeTemplate=next;const nextDate=currentRecordDate();if(!hasActivity&&nextDate!==selectedDate)selectedDate=nextDate}save();render()});document.querySelector('#targetSelect').addEventListener('change',e=>{state.target=Number(e.target.value);save();render()});
+    document.querySelector('#templateSelect').addEventListener('change',e=>{const next=e.target.value,day=dayState(),wasCurrent=selectedDate===currentRecordDate(),hasActivity=Object.values(day.checks||{}).some(ids=>ids.length)||day.dailyAmount!==null||day.monthlyAmount!==null||day.adjustments.some(Boolean);day.template=next;day.dayStartMinutes=GAME_DAY_START;if(wasCurrent){state.activeTemplate=next;const nextDate=currentRecordDate();if(!hasActivity&&nextDate!==selectedDate)selectedDate=nextDate}save();render()});document.querySelector('#targetSelect').addEventListener('change',e=>{state.target=Number(e.target.value);save();render()});
     ['dailySetting','monthlySetting'].forEach((id,index)=>document.querySelector(`#${id}`).addEventListener('change',e=>{const value=Number(e.target.value);if(Number.isInteger(value)&&value>=0){state.settings[index===0?'dailyPerResource':'monthlyPerResource']=value;save();render()}else{setStatus('日课和月卡标准必须是非负整数',true);render()}}));
     document.querySelector('#stocks').addEventListener('change',e=>{if(!e.target.matches('[data-baseline]'))return;const value=Number(e.target.value),index=Number(e.target.dataset.baseline),gained=allReward();if(Number.isFinite(value)&&value>=0){state.baseline[index]=Math.round(value);state.rewardAnchor[index]=gained[index];save();render()}else{setStatus('当前库存必须是非负整数',true);render()}});
     document.querySelector('#reset').addEventListener('click',()=>{if(confirm(`确定清除 ${selectedDate} 的全部打卡、日课、月卡和额外收支吗？`)){const day=dayState();day.checks={sprint70:[],daily:[],kobanExtreme:[],kobanLegacy:[]};day.dailyAmount=null;day.monthlyAmount=null;day.adjustments=[0,0,0,0];save();render()}});
     document.querySelector('#exportButton').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`刀剑乱舞-远征看板备份-${currentRecordDate()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);setStatus('已导出 JSON 备份')});
     document.querySelector('#importButton').addEventListener('click',()=>document.querySelector('#importFile').click());document.querySelector('#importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const next=validState(JSON.parse(await file.text()));try{const current=localStorage.getItem(STORAGE_KEY);if(current)localStorage.setItem(BACKUP_KEY,current)}catch(_){}state=next;save({backup:false});selectedDate=currentRecordDate();render();setStatus('备份导入成功')}catch(error){setStatus(`导入失败：${error.message}，原数据未改动`,true)}finally{e.target.value=''}});
     document.querySelector('#restoreButton').addEventListener('click',()=>{try{const raw=localStorage.getItem(BACKUP_KEY);if(!raw)throw new Error('没有可恢复的备份');const previous=validState(JSON.parse(raw)),current=localStorage.getItem(STORAGE_KEY);state=previous;if(current)localStorage.setItem(BACKUP_KEY,current);save({backup:false});render();setStatus('已恢复上次备份')}catch(error){setStatus(`恢复失败：${error.message}`,true)}});
-    window.toukenBoardTest={gameDay,currentGameDay,buildTasks,rewardMap,theoretical,validState,legacyTaskIds,templateDayStart,scheduleMinutes,showTime};
+    window.toukenBoardTest={gameDay,currentGameDay,buildTasks,rewardMap,theoretical,validState,legacyTaskIds,templateDayStart,GAME_DAY_START,scheduleMinutes,showTime};
     render();
     setInterval(()=>{const day=dayState(),tasks=buildTasks(day.template),checked=new Set(day.checks[day.template]||[]);renderNextAction(tasks,checked)},30000);
   </script>
